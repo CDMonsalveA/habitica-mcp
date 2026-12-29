@@ -2,7 +2,7 @@
 
 from fastmcp import FastMCP
 
-from . import adherence, checklist, overview, tags, tasks
+from . import adherence, checklist, overview, rest, tags, tasks
 
 
 def register_tools(mcp: FastMCP) -> None:
@@ -11,3 +11,4 @@ def register_tools(mcp: FastMCP) -> None:
     checklist.register(mcp)
     tags.register(mcp)
     adherence.register(mcp)
+    rest.register(mcp)

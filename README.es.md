@@ -40,12 +40,13 @@ mantenible**:
 | `habitica_list_tasks` | Filtra por tipo, estado (pendiente, de hoy, vencida, completada), etiqueta, texto | no |
 | `habitica_get_task` | Detalle completo de una tarea (checklist, horario, fechas) | no |
 | `habitica_list_tags` | Etiquetas y cuántas tareas las usan | no |
-| `habitica_get_adherence` | Cumplimiento real de diarias y conteos +/- de hábitos en los últimos N días | no |
+| `habitica_get_adherence` | Cumplimiento real de diarias y conteos +/- de hábitos en los últimos N días, contando o no los días sin abrir Habitica | no |
 | `habitica_create_task` | Crea hábito, diaria (con horario), pendiente (fecha, checklist) o recompensa | sí |
 | `habitica_update_task` | Cambia texto, notas, dificultad, fecha, horario, etiquetas... | sí |
 | `habitica_score_task` | Marca/desmarca diarias y pendientes, +/- en hábitos, compra recompensas (`confirm`) | sí |
 | `habitica_manage_checklist` | Agrega, renombra, marca o quita (`confirm`) ítems de checklist | sí |
 | `habitica_manage_tags` | Crea, renombra o borra (`confirm`) etiquetas | sí |
+| `habitica_set_rest` | Pausa / reanuda el daño por diarias no cumplidas (descanso en la Posada) | sí |
 | `habitica_delete_task` | Borra una tarea (`confirm`) | sí |
 
 No se exponen a propósito: cron, gemas y pagos, reinicio de cuenta, chat y mensajes de party.

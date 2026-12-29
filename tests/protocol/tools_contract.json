@@ -345,7 +345,7 @@
       "period_end",
       "period_start"
     ],
-    "output_schema_sha256": "0b6419d24af8245ed3868983950efdad125256d0218e9899bb7b6395a044a1eb",
+    "output_schema_sha256": "c470a538acd48f97f194245554fc200c65557915ddd4ea5ac7873711714298c5",
     "tags": [
       "read"
     ],
@@ -382,6 +382,7 @@
       "needs_cron",
       "note",
       "player",
+      "resting",
       "rewards",
       "today",
       "todos_due_today",
@@ -390,7 +391,7 @@
       "todos_without_due_date",
       "warnings"
     ],
-    "output_schema_sha256": "abc59ec9e33670d959b0e59f2fb9762f3c217c6b2a536afb15e524fd33b1ca65",
+    "output_schema_sha256": "8cbf8e2dbd501a9ec8ea0d5ed855dae2f5e666689971f8732860b0e1b6b2fcb3",
     "tags": [
       "read"
     ],
@@ -771,6 +772,38 @@
       "write"
     ],
     "title": "Habitica: check off / score a task"
+  },
+  "habitica_set_rest": {
+    "annotations": {
+      "destructive_hint": false,
+      "idempotent_hint": true,
+      "open_world_hint": true,
+      "read_only_hint": false
+    },
+    "description": "Pause or resume the damage from missed dailies by resting in Habitica's Inn. For\ntravel, illness, holidays or other unstable periods. Tasks and schedules do not change.\nUse it only when the user asks or agrees.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "resting": {
+          "description": "true = pause, false = resume",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "resting"
+      ],
+      "type": "object"
+    },
+    "output_properties": [
+      "message",
+      "resting",
+      "status"
+    ],
+    "output_schema_sha256": "8b35488d71afd8f0db9ff50f992c580688974d150ce3fd90d1e03cd0aaddb0c5",
+    "tags": [
+      "write"
+    ],
+    "title": "Habitica: pause or resume (Inn)"
   },
   "habitica_update_task": {
     "annotations": {
