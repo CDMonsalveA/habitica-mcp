@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Wait a week before proposing a release: most malicious ones are pulled within days.
+    cooldown:
+      default-days: 7
     groups:
       python-dependencies:
         patterns: ["*"]
@@ -14,6 +17,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Wait a week before proposing a release: most malicious ones are pulled within days.
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]
