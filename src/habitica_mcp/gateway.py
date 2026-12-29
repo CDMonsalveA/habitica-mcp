@@ -46,6 +46,7 @@ USER_AGENT = f"{APP_NAME}/{__version__} (+{REPOSITORY_URL})"
 CLOCK_FIELDS = ("preferences.timezoneOffset", "preferences.dayStart")
 # Habitica only computes ``needsCron`` for the whole user document; these let us derive it.
 CRON_FIELDS = ("lastCron", "preferences.timezoneOffsetAtLastCron")
+REST_FIELD = "preferences.sleep"
 # What each kind of write can change. Narrow invalidation matters: Habitica allows only 30
 # requests per minute, and agents often chain several writes.
 _TASK_WRITE = ("tasks:", "task:")  # create/update/checklist: the returned task refreshes the list
@@ -203,6 +204,18 @@ class HabiticaGateway:
         if not isinstance(data, dict):
             raise UnexpectedResponseError("the score result")
         return data  # pyright: ignore[reportUnknownVariableType]
+
+    async def is_resting(self) -> bool:
+        """Read fresh: Habitica only offers a toggle, so acting on a stale value would undo it."""
+        data = await self._request("GET", "/api/v3/user", params={"userFields": REST_FIELD})
+        return bool(_parse(UserData, data, "the user profile").preferences.sleep)
+
+    async def toggle_rest(self) -> bool:
+        """Enter or leave the Inn. Returns whether the user is resting now."""
+        data = await self._write("POST", "/api/v3/user/sleep", invalidate=("user:",))
+        if not isinstance(data, bool):
+            raise UnexpectedResponseError("the rest status")
+        return data
 
     async def add_checklist_item(self, task_id: str, text: str) -> TaskData:
         path = f"/api/v3/tasks/{_segment(task_id)}/checklist"

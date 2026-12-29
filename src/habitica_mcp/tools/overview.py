@@ -16,12 +16,12 @@ from ..const import (
     UPCOMING_DAYS,
 )
 from ..cron import needs_cron
-from ..gateway import CLOCK_FIELDS, CRON_FIELDS, HabiticaGateway
+from ..gateway import CLOCK_FIELDS, CRON_FIELDS, REST_FIELD, HabiticaGateway
 from ..models import Overview
 from ..projections import player_stats, tag_names_by_id, task_view, todo_due_date
 from ._common import CRON_WARNING, READ_ONLY, READ_TAG, Format, gateway_for
 
-OVERVIEW_USER_FIELDS = ("profile.name", "stats", "tags", *CLOCK_FIELDS, *CRON_FIELDS)
+OVERVIEW_USER_FIELDS = ("profile.name", "stats", "tags", REST_FIELD, *CLOCK_FIELDS, *CRON_FIELDS)
 
 
 async def build_overview(gateway: HabiticaGateway, *, detailed: bool = False) -> Overview:
@@ -58,11 +58,13 @@ async def build_overview(gateway: HabiticaGateway, *, detailed: bool = False) ->
     warnings: list[str] = []
     if pending_cron:
         warnings.append(CRON_WARNING)
+    resting = bool(user.preferences.sleep)
     hp = user.stats.hp
-    if hp is not None and hp < LOW_HP_THRESHOLD:
+    if hp is not None and hp < LOW_HP_THRESHOLD and not resting:
         warnings.append(
             f"HP is low ({round(hp, 1)}/{user.stats.maxHealth or MAX_HEALTH}). Missed dailies or "
-            "negative habits could make the character faint and lose a level, gold and gear."
+            "negative habits could make the character faint and lose a level, gold and gear. "
+            "If the user is going through an unstable period, offer habitica_set_rest."
         )
 
     shortened = False
@@ -77,6 +79,7 @@ async def build_overview(gateway: HabiticaGateway, *, detailed: bool = False) ->
         today=today,
         player=player_stats(user),
         needs_cron=pending_cron,
+        resting=resting or None,
         warnings=warnings,
         dailies_due=[view(t) for t in cap(pending_dailies)],
         dailies_due_total=len(due_dailies),

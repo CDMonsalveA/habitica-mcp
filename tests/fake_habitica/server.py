@@ -278,6 +278,7 @@ class FakeHabitica:
         api = "/api/v3"
 
         routes.get(f"{api}/user")(self._get_user)
+        routes.post(f"{api}/user/sleep")(self._toggle_sleep)
         routes.get(f"{api}/tasks/user")(self._get_tasks)
         routes.post(f"{api}/tasks/user")(self._create_task)
         routes.get(f"{api}/tasks/{{task_id}}")(self._get_task)
@@ -396,6 +397,11 @@ class FakeHabitica:
             _copy_path(self.user, projected, path.split("."))
         return self._envelope(projected)
 
+    async def _toggle_sleep(self, _request: web.Request) -> web.Response:
+        preferences = self.user["preferences"]
+        preferences["sleep"] = not preferences.get("sleep", False)
+        return self._envelope(preferences["sleep"])
+
     async def _get_tasks(self, request: web.Request) -> web.Response:
         kind = request.query.get("type")
         valid = {"habits", "dailys", "todos", "rewards", "completedTodos"}
@@ -511,6 +517,14 @@ class FakeHabitica:
                     task.pop("dateCompleted", None)
             else:
                 task["streak"] = max(task.get("streak", 0) + sign, 0)
+                history: list[dict[str, Any]] = task.setdefault("history", [])
+                if up:
+                    history.append({
+                        "date": int(self.now().timestamp() * 1000), "value": task["value"],
+                        "isDue": task.get("isDue", True), "completed": True,
+                    })  # fmt: skip
+                elif history:
+                    history.pop()
             stats["exp"] += sign * 5 * points
             stats["gp"] = round(stats["gp"] + sign * points, 2)
             stats["mp"] = round(stats["mp"] + sign * 1.0, 2)

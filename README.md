@@ -38,12 +38,13 @@ This server focuses on being **correct, safe and maintainable**:
 | `habitica_list_tasks` | Filter by type, status (pending, due today, overdue, completed), tag, text | no |
 | `habitica_get_task` | Full details of one task (checklist, schedule, dates) | no |
 | `habitica_list_tags` | Tags and how many tasks use them | no |
-| `habitica_get_adherence` | Real completion rate of dailies and +/- counts of habits over the last N days | no |
+| `habitica_get_adherence` | Real completion rate of dailies and +/- counts of habits over the last N days, with and without the days you did not open Habitica | no |
 | `habitica_create_task` | Create a habit, daily (with schedule), to-do (due date, checklist) or reward | yes |
 | `habitica_update_task` | Change text, notes, difficulty, due date, schedule, tags... | yes |
 | `habitica_score_task` | Check off / undo dailies and to-dos, +/- habits, buy rewards (`confirm`) | yes |
 | `habitica_manage_checklist` | Add, rename, toggle or remove (`confirm`) checklist items | yes |
 | `habitica_manage_tags` | Create, rename or delete (`confirm`) tags | yes |
+| `habitica_set_rest` | Pause / resume damage from missed dailies (rest in the Inn) | yes |
 | `habitica_delete_task` | Delete a task (`confirm`) | yes |
 
 Not exposed on purpose: cron, gems and payments, account resets, chat and party messages.

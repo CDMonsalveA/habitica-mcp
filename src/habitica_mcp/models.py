@@ -120,6 +120,7 @@ class Overview(_Output):
     today: date = Field(description="The user's current Habitica day")
     player: PlayerStats
     needs_cron: bool = Field(description="Habitica has not started the user's new day yet")
+    resting: bool | None = omitted("Resting in the Inn: missed dailies cause no damage")
     warnings: list[str] = omitted_list()
     dailies_due: list[TaskView] = Field(description="Dailies due today and not completed yet")
     dailies_due_total: int
@@ -158,6 +159,12 @@ class ScoreResult(_Output):
     warnings: list[str] = omitted_list()
 
 
+class RestResult(_Output):
+    status: Status
+    message: str
+    resting: bool
+
+
 class TagsResult(_Output):
     status: Status
     message: str
@@ -171,8 +178,14 @@ class DailyAdherence(_Output):
     due_days: int = Field(description="Recorded days in the period when the daily was due")
     completed_days: int = Field(description="Of those, days it was checked off")
     rate: float | None = omitted("completed_days / due_days (0-1); absent when never due")
+    unrecorded_days: int | None = omitted(
+        "Days it was scheduled but Habitica was not opened, so nothing was recorded"
+    )
+    strict_rate: float | None = omitted("Rate when unrecorded_days count as missed")
     streak: int
-    recent: str | None = omitted("Last due days, oldest first: 'x' done, '-' missed")
+    recent: str | None = omitted(
+        "Last due days, oldest first: 'x' done, '-' missed, '?' unrecorded"
+    )
     completed_today: bool | None = omitted("Only when due today")
 
 
@@ -189,8 +202,7 @@ class AdherenceReport(_Output):
     period_start: date
     period_end: date
     days_recorded: int = Field(
-        description="Days in the period Habitica recorded (it records a day only when the user "
-        "opens Habitica the next day; unrecorded days are unknown, not failures)"
+        description="Days in the period with a record; days Habitica was not opened have none"
     )
     dailies: list[DailyAdherence] = omitted_list("Weakest first")
     habits: list[HabitAdherence] = omitted_list("Most used first")
