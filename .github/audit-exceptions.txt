@@ -1,0 +1,13 @@
+# Advisories the "Dependency audit" CI step ignores for now.
+# Only for advisories without a fixed release. One per line: <id> <last day ignored> <reason>
+# After that day the audit fails again: upgrade, or review the reason and set a new date.
+# Remove a line as soon as a fixed release is in uv.lock.
+
+# orjson and pillow come from habiticalib, which this server uses only for its typed models.
+# Checked 2026-12-29: the integration tests made no calls to orjson.loads or orjson.dumps, and
+# habiticalib uses pillow only to draw avatars, without ImageMath.
+CVE-2026-120506 2027-02-01 orjson, no fixed release
+CVE-2026-111182 2027-02-01 orjson, no fixed release
+CVE-2026-111189 2027-02-01 orjson, no fixed release
+CVE-2026-111186 2027-02-01 orjson, no fixed release
+CVE-2026-137940 2027-02-01 pillow (ImageMath), no fixed release

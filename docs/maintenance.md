@@ -19,6 +19,9 @@
 - Pre-commit hooks: `uv run pre-commit autoupdate --freeze` updates the pinned hook repositories
   (keep the `# frozen: vX` comments). The `uv==` pin inside `.pre-commit-config.yaml` is updated by
   hand when uv releases a new minor version.
+- The CI dependency audit fails on any known advisory. If one has no fixed release and does not
+  affect this server, add it to `.github/audit-exceptions.txt` with a reason and an expiry date;
+  the audit fails again after that date. Remove the line once the fix is in `uv.lock`.
 
 ## When the live contract tests fail
 
