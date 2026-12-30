@@ -56,7 +56,21 @@ jobs:
       - name: Dependency audit
         run: |
           uv export --no-dev --no-emit-project --format requirements-txt > requirements.txt
-          uvx pip-audit --requirement requirements.txt --disable-pip
+          # Exceptions expire: see .github/audit-exceptions.txt
+          today="$(date -u +%F)"
+          ignore=()
+          while read -r id until _; do
+            [[ -z "$id" || "$id" == \#* ]] && continue
+            if [[ ! "$until" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+              echo "::error::$id needs an expiry date (YYYY-MM-DD)"; exit 1
+            fi
+            if [[ "$today" > "$until" ]]; then
+              echo "::warning::The audit exception for $id expired on $until"
+            else
+              ignore+=(--ignore-vuln "$id")
+            fi
+          done < .github/audit-exceptions.txt
+          uvx pip-audit --requirement requirements.txt --disable-pip "${ignore[@]}"
 
   pre-commit:
     # The same checks as the local hooks, for contributors who did not install them.
